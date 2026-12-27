@@ -891,25 +891,11 @@ window.FITCRAFT_CATALOG = (function() {
 
   const PRESETS = [
     {
-      id: "night_indian",
-      title: { en: "Night-Shift Fat Loss (Indian)", te: "నైట్-షిఫ్ట్ ఫ్యాట్ లాస్ (ఇండియన్)", hi: "नाइट-शिफ्ट फैट लॉस (इंडियन)" },
-      desc: { en: "9:30 AM–1:30 AM · 1,950 kcal · Barbell + Treadmill", te: "9:30 AM–1:30 AM · 1,950 kcal · బార్‌బెల్ + ట్రెడ్‌మిల్", hi: "9:30 AM–1:30 AM · 1,950 kcal · बारबेल + ट्रेडमिल" },
+      id: "everyday_fat_loss",
+      title: { en: "Everyday Fat Loss", te: "రోజువారీ ఫ్యాట్ లాస్", hi: "एवरीडे फैट लॉस" },
+      desc: { en: "7:00 AM–11:00 PM · Indian + Global · Dumbbells & Walk", te: "7:00 AM–11:00 PM · ఇండియన్ + గ్లోబల్ · డంబెల్స్ & నడక", hi: "7:00 AM–11:00 PM · इंडियन + ग्लोबल · डंबेल और वॉक" },
       profile: {
-        name: "", gender: "male", age: 30, heightCm: 175, weightKg: 81, targetKg: 72,
-        goal: "fat_loss", activity: "moderate", customKcal: 1950,
-        wakeHour: 9.5, sleepHour: 1.5, workoutHour: 17.0, drink: "milk_tea",
-        diet: "nonveg", cuisines: ["south_indian", "north_indian"],
-        proteins: ["chicken", "fish", "egg", "paneer", "soya", "dal", "curd", "whey"],
-        vegDays: [2, 4], noChickenFishOverlap: true, exclusions: ["capsicum"],
-        equipment: "barbell_bench", hasTreadmill: true, workoutDays: 6, experience: "intermediate"
-      }
-    },
-    {
-      id: "day_mix",
-      title: { en: "Day-Shift Fat Loss (Mix)", te: "డే-షిఫ్ట్ ఫ్యాట్ లాస్ (మిక్స్)", hi: "डे-शिफ्ट फैट लॉस (मिक्स)" },
-      desc: { en: "7:00 AM–11:00 PM · Indian + Global · Dumbbells", te: "7:00 AM–11:00 PM · ఇండియన్ + గ్లోబల్ · డంబెల్స్", hi: "7:00 AM–11:00 PM · इंडियन + ग्लोबल · डंबेल" },
-      profile: {
-        name: "", gender: "male", age: 29, heightCm: 173, weightKg: 78, targetKg: 70,
+        name: "", gender: "male", age: 30, heightCm: 174, weightKg: 78, targetKg: 70,
         goal: "fat_loss", activity: "light", customKcal: 0,
         wakeHour: 7.0, sleepHour: 23.0, workoutHour: 18.0, drink: "coffee",
         diet: "nonveg", cuisines: ["south_indian", "north_indian", "global"],
@@ -920,12 +906,12 @@ window.FITCRAFT_CATALOG = (function() {
     },
     {
       id: "veg_recomp",
-      title: { en: "100% Veg Body Recomp", te: "100% వెజ్ బాడీ రీకాంప్", hi: "100% शाकाहारी बॉडी रीकॉम्प" },
-      desc: { en: "7:30 AM–11:30 PM · Paneer/Soya/Dal · Home", te: "7:30 AM–11:30 PM · పనీర్/సోయా/పప్పు · హోమ్", hi: "7:30 AM–11:30 PM · पनीर/सोया/दाल · होम" },
+      title: { en: "100% Veg Tone & Recomp", te: "100% వెజ్ టోన్ & రీకాంప్", hi: "100% शाकाहारी टोन और रीकॉम्प" },
+      desc: { en: "7:00 AM–11:00 PM · Paneer, Soya & Dal · Home Bodyweight", te: "7:00 AM–11:00 PM · పనీర్, సోయా & పప్పు · హోమ్ వర్కౌట్", hi: "7:00 AM–11:00 PM · पनीर, सोया और दाल · होम वर्कआउट" },
       profile: {
         name: "", gender: "female", age: 28, heightCm: 163, weightKg: 64, targetKg: 59,
         goal: "recomp", activity: "moderate", customKcal: 0,
-        wakeHour: 7.5, sleepHour: 23.5, workoutHour: 17.5, drink: "milk_tea",
+        wakeHour: 7.0, sleepHour: 23.0, workoutHour: 17.5, drink: "milk_tea",
         diet: "veg", cuisines: ["south_indian", "north_indian", "global"],
         proteins: ["paneer", "soya", "tofu", "dal", "curd", "oats", "whey"],
         vegDays: [0,1,2,3,4,5,6], noChickenFishOverlap: true, exclusions: [],
@@ -935,7 +921,7 @@ window.FITCRAFT_CATALOG = (function() {
     {
       id: "gym_bulk",
       title: { en: "Gym Lean Muscle Bulk", te: "జిమ్ లీన్ మజిల్ బల్క్", hi: "जिम लीन मसल बल्क" },
-      desc: { en: "7:00 AM–11:00 PM · +12% Surplus · Full Gym", te: "7:00 AM–11:00 PM · +12% సర్ప్లస్ · ఫుల్ జిమ్", hi: "7:00 AM–11:00 PM · +12% सरप्लस · फुल जिम" },
+      desc: { en: "7:00 AM–11:00 PM · +12% Surplus · Full Gym (5d/wk)", te: "7:00 AM–11:00 PM · +12% సర్ప్లస్ · ఫుల్ జిమ్ (5 రోజులు)", hi: "7:00 AM–11:00 PM · +12% सरप्लस · फुल जिम (5 दिन)" },
       profile: {
         name: "", gender: "male", age: 25, heightCm: 178, weightKg: 70, targetKg: 77,
         goal: "bulk", activity: "moderate", customKcal: 0,
@@ -944,6 +930,20 @@ window.FITCRAFT_CATALOG = (function() {
         proteins: ["chicken", "fish", "egg", "paneer", "curd", "whey", "oats"],
         vegDays: [], noChickenFishOverlap: true, exclusions: [],
         equipment: "gym", hasTreadmill: false, workoutDays: 5, experience: "intermediate"
+      }
+    },
+    {
+      id: "quick_global_home",
+      title: { en: "Busy Desk Fat Loss", te: "బిజీ డెస్క్ ఫ్యాట్ లాస్", hi: "बिज़ी डेस्क फैट लॉस" },
+      desc: { en: "7:30 AM–11:30 PM · Quick Oats, Bowls & Wraps · No Equipment", te: "7:30 AM–11:30 PM · త్వరగా చేసే ఓట్స్, బౌల్స్ & రాప్స్ · హోమ్", hi: "7:30 AM–11:30 PM · झटपट ओट्स, बाउल्स और रैप्स · बिना उपकरण" },
+      profile: {
+        name: "", gender: "male", age: 32, heightCm: 175, weightKg: 82, targetKg: 74,
+        goal: "fat_loss", activity: "sedentary", customKcal: 0,
+        wakeHour: 7.5, sleepHour: 23.5, workoutHour: 18.5, drink: "coffee",
+        diet: "nonveg", cuisines: ["global", "north_indian"],
+        proteins: ["chicken", "egg", "curd", "whey", "oats"],
+        vegDays: [], noChickenFishOverlap: true, exclusions: [],
+        equipment: "bodyweight", hasTreadmill: false, workoutDays: 4, experience: "beginner"
       }
     }
   ];
