@@ -75,6 +75,7 @@
     customGroceries: Array.isArray(saved.customGroceries) ? saved.customGroceries : [],
     weights: saved.weights || {},
     autoRestSec: typeof saved.autoRestSec === "number" ? saved.autoRestSec : 60,
+    videoMode: saved.videoMode === "inline" ? "inline" : "app",
     logs: Array.isArray(saved.logs) ? saved.logs.filter(x => x && x.date && x.weight) : [],
     dayStatus: saved.dayStatus && typeof saved.dayStatus === "object" ? saved.dayStatus : {},
     dailyData: saved.dailyData && typeof saved.dailyData === "object" ? saved.dailyData : {},
@@ -197,6 +198,7 @@
       customGroceries: state.customGroceries,
       weights: state.weights,
       autoRestSec: state.autoRestSec,
+      videoMode: state.videoMode,
       logs: state.logs,
       dayStatus: state.dayStatus,
       dailyData: state.dailyData
@@ -1272,31 +1274,58 @@
   }
 
   // ---------------- MODALS ----------------
+  function openYouTubeApp(vid) {
+    const webUrl = `https://www.youtube.com/watch?v=${vid}`;
+    const ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (typeof navigator !== "undefined" && navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (isIOS) {
+      let handoffDone = false;
+      const cancelFallback = () => {
+        handoffDone = true;
+        document.removeEventListener("visibilitychange", onVis);
+        window.removeEventListener("pagehide", cancelFallback);
+      };
+      const onVis = () => { if (document.hidden) cancelFallback(); };
+      document.addEventListener("visibilitychange", onVis);
+      window.addEventListener("pagehide", cancelFallback);
+      window.location.href = `youtube://www.youtube.com/watch?v=${vid}`;
+      setTimeout(() => {
+        document.removeEventListener("visibilitychange", onVis);
+        window.removeEventListener("pagehide", cancelFallback);
+        if (!handoffDone && !document.hidden) window.open(webUrl, "_blank", "noopener,noreferrer");
+      }, 1100);
+    } else {
+      window.open(webUrl, "_blank", "noopener,noreferrer");
+    }
+  }
+
   function openExerciseGuide(exId) {
     const ex = CAT.EXERCISES[exId];
     if (!ex) return;
-    const ytWatch = `https://www.youtube.com/watch?v=${ex.vid}`;
     const ytSearch = `https://www.youtube.com/results?search_query=${encodeURIComponent(ex.query)}`;
     const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+    const preferApp = state.videoMode !== "inline";
 
     document.getElementById("guide-title").textContent = L(ex.name);
     document.getElementById("guide-sub").textContent = `${ex.reps} · ${ex.channel}`;
     document.getElementById("guide-body").innerHTML = `
       <div class="video-box" id="guide-video-box">
-        <button type="button" id="btn-play-embed" class="video-facade" aria-label="${escapeHtml(t("watch_video"))}">
+        <button type="button" id="btn-play-embed" class="video-facade" aria-label="${escapeHtml(preferApp ? t("watch_video") : t("watch_video_inline"))}">
           <img src="https://i.ytimg.com/vi/${ex.vid}/hqdefault.jpg" alt="" loading="lazy">
           <div class="play-overlay">
             <span class="play-circle"><svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff"><polygon points="8 5 19 12 8 19 8 5"/></svg></span>
-            <span class="text-xs font-extrabold">${t("watch_video")}</span>
+            <span class="text-xs font-extrabold">${preferApp ? t("watch_video") : t("watch_video_inline")}</span>
           </div>
           <span class="video-channel">${escapeHtml(ex.channel)}</span>
         </button>
       </div>
       ${isOffline ? `<p class="text-2xs muted" style="margin:-4px 0 0;">📡 ${t("offline_video_note")}</p>` : ""}
-      <div style="display:flex;gap:8px;">
-        <a href="${ytWatch}" target="_blank" rel="noopener noreferrer" class="btn-soft btn-primary flex-1" style="text-decoration:none;">${t("open_youtube")}</a>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;">
+        <button type="button" id="btn-open-yt-app" class="btn-soft btn-primary flex-1">${t("open_youtube")}</button>
+        <button type="button" id="btn-play-inline-now" class="btn-soft btn-outline">${t("play_inline_btn")}</button>
         <a href="${ytSearch}" target="_blank" rel="noopener noreferrer" class="btn-soft btn-outline" style="text-decoration:none;">${t("more_videos")}</a>
       </div>
+      <p class="text-2xs muted" style="margin:-6px 0 0;line-height:1.4;">${t("video_premium_tip")}</p>
       <div>
         <p class="section-eyebrow" style="margin-bottom:6px;">${t("target_muscles")}</p>
         <div class="muscle-chips">${L(ex.muscles).map(m => `<span class="badge badge-green">${escapeHtml(m)}</span>`).join("")}</div>
@@ -1315,9 +1344,12 @@
       </div>
     `;
 
-    document.getElementById("btn-play-embed").addEventListener("click", () => {
-      document.getElementById("guide-video-box").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${ex.vid}?autoplay=1&rel=0&playsinline=1" title="${escapeHtml(L(ex.name))}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
-    });
+    const loadInline = () => {
+      document.getElementById("guide-video-box").innerHTML = `<iframe src="https://www.youtube.com/embed/${ex.vid}?autoplay=1&rel=0&playsinline=1" title="${escapeHtml(L(ex.name))}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+    };
+    document.getElementById("btn-play-embed").addEventListener("click", () => { if (preferApp) openYouTubeApp(ex.vid); else loadInline(); });
+    document.getElementById("btn-open-yt-app").addEventListener("click", () => openYouTubeApp(ex.vid));
+    document.getElementById("btn-play-inline-now").addEventListener("click", loadInline);
     const dlg = document.getElementById("guide-dialog");
     if (!dlg.open) dlg.showModal();
   }
@@ -1371,6 +1403,14 @@
           <button type="button" data-rmode="midnight" class="preset-chip flex-1 ${state.resetMode === "midnight" ? "active" : ""}" style="padding:8px 10px;">${t("reset_midnight")}</button>
         </div>
       </div>
+      <div class="card-soft">
+        <p class="card-title" style="font-size:13px;margin-bottom:8px;">▶ ${t("video_mode_lbl")}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" data-vmode="app" class="preset-chip flex-1 ${state.videoMode !== "inline" ? "active" : ""}" style="padding:8px 10px;">${t("video_mode_app")}</button>
+          <button type="button" data-vmode="inline" class="preset-chip flex-1 ${state.videoMode === "inline" ? "active" : ""}" style="padding:8px 10px;">${t("video_mode_inline")}</button>
+        </div>
+        <p class="text-2xs ink-2" style="margin:6px 0 0;line-height:1.4;">${t("video_premium_tip")}</p>
+      </div>
       ${!isStandalone ? `
         <div class="card-soft">
           <p class="card-title" style="font-size:13px;margin-bottom:4px;">📱 ${t("install_title")}</p>
@@ -1391,6 +1431,15 @@
         saveState();
         renderSettingsModal();
         render();
+        showToast(t("saved_toast"));
+      });
+    });
+
+    document.querySelectorAll("[data-vmode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.videoMode = btn.dataset.vmode === "inline" ? "inline" : "app";
+        saveState();
+        renderSettingsModal();
         showToast(t("saved_toast"));
       });
     });
@@ -1791,7 +1840,7 @@
       try {
         const parsed = JSON.parse(String(reader.result));
         if (parsed && parsed.profile) {
-          ["lang", "dark", "onboarded", "profile", "resetMode", "mealSwaps", "groceryChecked", "customGroceries", "weights", "autoRestSec", "logs", "dayStatus", "dailyData"].forEach(k => {
+          ["lang", "dark", "onboarded", "profile", "resetMode", "videoMode", "mealSwaps", "groceryChecked", "customGroceries", "weights", "autoRestSec", "logs", "dayStatus", "dailyData"].forEach(k => {
             if (parsed[k] !== undefined) state[k] = parsed[k];
           });
           state.wizardOpen = false;
