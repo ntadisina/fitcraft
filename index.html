@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FitCraft">
+<meta name="theme-color" id="meta-theme-color" content="#F3F6F8">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+<title>FitCraft — Personalized Meal, Workout &amp; Habit Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <!-- Sticky Top Header -->
+  <header class="glass-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/>
+            <line x1="6" y1="12" x2="18" y2="12"/><line x1="6" y1="8" x2="6" y2="16"/><line x1="18" y1="8" x2="18" y2="16"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title" id="app-title">FitCraft</h1>
+          <p class="brand-sub" id="app-subtitle">Personal Nutrition &amp; Training</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="plan-toggle" type="button" class="icon-btn" aria-label="Edit personal plan">⚙ <span data-i18n="edit_plan">My Plan</span></button>
+        <button id="lang-toggle" type="button" class="icon-btn" aria-label="Switch language">EN</button>
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="Toggle dark mode">
+          <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button id="settings-toggle" type="button" class="icon-btn" aria-label="Settings and backup">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-main" class="container main-wrap" aria-live="polite"></main>
+
+  <!-- Floating Mini Timer -->
+  <button id="mini-timer" type="button" class="mini-timer tabular" aria-label="Open running workout timer">
+    <span>⏱</span>
+    <span id="mini-timer-text">01:00</span>
+  </button>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Settings & Backup Dialog -->
+  <dialog id="settings-dialog" class="sheet" aria-labelledby="settings-title">
+    <div class="sheet-head">
+      <h2 id="settings-title" class="card-title">Settings &amp; Backup</h2>
+      <button type="button" id="settings-close" class="icon-btn" aria-label="Close settings">✕</button>
+    </div>
+    <div id="settings-body" class="sheet-body"></div>
+  </dialog>
+
+  <!-- Exercise Form & Video Guide Dialog -->
+  <dialog id="guide-dialog" class="sheet" aria-labelledby="guide-title">
+    <div class="sheet-head">
+      <div style="min-width:0;">
+        <h2 id="guide-title" class="card-title truncate">Exercise Guide</h2>
+        <p id="guide-sub" class="text-2xs muted" style="margin:2px 0 0;"></p>
+      </div>
+      <button type="button" id="guide-close" class="icon-btn" aria-label="Close guide">✕</button>
+    </div>
+    <div id="guide-body" class="sheet-body"></div>
+  </dialog>
+
+  <!-- Swap Meal Dialog -->
+  <dialog id="swap-dialog" class="sheet" aria-labelledby="swap-title">
+    <div class="sheet-head">
+      <h2 id="swap-title" class="card-title">Swap This Meal</h2>
+      <button type="button" id="swap-close" class="icon-btn" aria-label="Close swap picker">✕</button>
+    </div>
+    <div id="swap-body" class="sheet-body"></div>
+  </dialog>
+
+  <input type="file" id="import-file" accept="application/json" hidden>
+
+  <!-- Sticky Bottom Navigation -->
+  <nav id="bottom-nav" class="glass-bar" aria-label="Primary navigation">
+    <div class="container tab-grid">
+      <button type="button" data-tab="today" class="tab-btn active">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span class="tab-label" data-i18n="tab_today">Today</span>
+      </button>
+      <button type="button" data-tab="meals" class="tab-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+        <span class="tab-label" data-i18n="tab_meals">Meals</span>
+      </button>
+      <button type="button" data-tab="workout" class="tab-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
+        <span class="tab-label" data-i18n="tab_workout">Workout</span>
+      </button>
+      <button type="button" data-tab="grocery" class="tab-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        <span class="tab-label" data-i18n="tab_grocery">Grocery</span>
+      </button>
+      <button type="button" data-tab="recipes" class="tab-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span class="tab-label" data-i18n="tab_recipes">Recipes</span>
+      </button>
+    </div>
+  </nav>
+
+<script src="./i18n.js"></script>
+<script src="./catalog.js"></script>
+<script src="./engine.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
